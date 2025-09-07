@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Suite de Calculadoras Financieras</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            margin: 0; padding: 0;
+        }
+        .container {
+            max-width: 520px;
+            margin: 48px auto;
+            background: #fff;
+            padding: 32px 18px;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+        .tab-btn {
+            flex: 1 1 45%;
+            padding: 10px 0;
+            background: #f4f8fb;
+            border: none;
+            border-radius: 6px 6px 0 0;
+            color: #34495e;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            margin-right: 0;
+            margin-bottom: 2px;
+            font-size: 0.98rem;
+        }
+        .tab-btn.active {
+            background: #007bff;
+            color: #fff;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: 500;
+            color: #34495e;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #bfc9d1;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: #f8fafc;
+            transition: border 0.2s;
+        }
+        input:focus, select:focus {
+            border: 1.5px solid #007bff;
+            outline: none;
+        }
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 28px;
+            background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,123,255,0.08);
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover {
+            background: linear-gradient(90deg, #0056b3 0%, #007bff 100%);
+        }
+        .result {
+            margin-top: 32px;
+            padding: 18px;
+            background: #f4f8fb;
+            border-radius: 8px;
+            text-align: left;
+            color: #2c3e50;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.04);
+        }
+        .result strong {
+            color: #007bff;
+        }
+        .summary {
+            margin-top: 12px;
+            font-size: 0.98rem;
+            color: #34495e;
+        }
+        .error {
+            color: #e74c3c;
+            margin-top: 18px;
+            text-align: center;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 12px 2px; }
+            .tabs { flex-direction: column; }
+            .tab-btn { margin-bottom: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Suite de Calculadoras Financieras</h2>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="prestamo">Préstamo</button>
+            <button class="tab-btn" data-tab="interes-simple">Interés Simple</button>
+            <button class="tab-btn" data-tab="interes-compuesto">Interés Compuesto</button>
+            <button class="tab-btn" data-tab="monedas">Monedas</button>
+            <button class="tab-btn" data-tab="ahorro">Ahorro</button>
+            <button class="tab-btn" data-tab="hipoteca">Hipoteca</button>
+            <button class="tab-btn" data-tab="tarjeta">Tarjeta de Crédito</button>
+            <button class="tab-btn" data-tab="inflacion">Inflación</button>
+            <button class="tab-btn" data-tab="rentabilidad">Rentabilidad</button>
+            <button class="tab-btn" data-tab="descuento">Descuento</button>
+            <button class="tab-btn" data-tab="iva">IVA</button>
+            <button class="tab-btn" data-tab="utilidad">Utilidad</button>
+            <button class="tab-btn" data-tab="porcentaje">Porcentaje</button>
+        </div>
+        <!-- Calculadora de Préstamo -->
+        <div class="tab-content active" id="prestamo">
+            <form id="loanForm" autocomplete="off">
+                <label for="amount">Monto del préstamo ($):</label>
+                <input type="number" id="amount" required min="1000" step="0.01" placeholder="Ej: 10000">
+                <label for="interest">Tasa de interés anual (%):</label>
+                <input type="number" id="interest" required min="0.1" step="0.01" placeholder="Ej: 8.5">
+                <label for="years">Plazo (años):</label>
+                <input type="number" id="years" required min="1" max="40" step="1" placeholder="Ej: 20">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="result" style="display:none;"></div>
+            <div class="error" id="error"></div>
+        </div>
+        <!-- Calculadora de Interés Simple -->
+        <div class="tab-content" id="interes-simple">
+            <form id="simpleInterestForm" autocomplete="off">
+                <label for="principal">Capital inicial ($):</label>
+                <input type="number" id="principal" required min="0" step="0.01" placeholder="Ej: 5000">
+                <label for="rate">Tasa de interés anual (%):</label>
+                <input type="number" id="rate" required min="0.1" step="0.01" placeholder="Ej: 5">
+                <label for="time">Tiempo (años):</label>
+                <input type="number" id="time" required min="1" step="1" placeholder="Ej: 3">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="simpleResult" style="display:none;"></div>
+            <div class="error" id="simpleError"></div>
+        </div>
+        <!-- Calculadora de Interés Compuesto -->
+        <div class="tab-content" id="interes-compuesto">
+            <form id="compoundInterestForm" autocomplete="off">
+                <label for="principalC">Capital inicial ($):</label>
+                <input type="number" id="principalC" required min="0" step="0.01" placeholder="Ej: 5000">
+                <label for="rateC">Tasa de interés anual (%):</label>
+                <input type="number" id="rateC" required min="0.1" step="0.01" placeholder="Ej: 5">
+                <label for="timeC">Tiempo (años):</label>
+                <input type="number" id="timeC" required min="1" step="1" placeholder="Ej: 3">
+                <label for="nC">N° de capitalizaciones por año:</label>
+                <input type="number" id="nC" required min="1" step="1" placeholder="Ej: 12">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="compoundResult" style="display:none;"></div>
+            <div class="error" id="compoundError"></div>
+        </div>
+        <!-- Calculadora de Monedas -->
+        <div class="tab-content" id="monedas">
+            <form id="currencyForm" autocomplete="off">
+                <label for="amountCurrency">Cantidad:</label>
+                <input type="number" id="amountCurrency" required min="0" step="0.01" placeholder="Ej: 100">
+                <label for="fromCurrency">De:</label>
+                <select id="fromCurrency">
+                    <option value="USD">Dólar (USD)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                    <option value="MXN">Peso Mexicano (MXN)</option>
+                    <option value="ARS">Peso Argentino (ARS)</option>
+                </select>
+                <label for="toCurrency">A:</label>
+                <select id="toCurrency">
+                    <option value="USD">Dólar (USD)</option>
+                    <option value="EUR">Euro (EUR)</option>
+                    <option value="MXN">Peso Mexicano (MXN)</option>
+                    <option value="ARS">Peso Argentino (ARS)</option>
+                </select>
+                <button type="submit">Convertir</button>
+            </form>
+            <div class="result" id="currencyResult" style="display:none;"></div>
+            <div class="error" id="currencyError"></div>
+        </div>
+        <!-- Calculadora de Ahorro -->
+        <div class="tab-content" id="ahorro">
+            <form id="ahorroForm" autocomplete="off">
+                <label for="ahorroInicial">Ahorro inicial ($):</label>
+                <input type="number" id="ahorroInicial" required min="0" step="0.01">
+                <label for="ahorroMensual">Ahorro mensual ($):</label>
+                <input type="number" id="ahorroMensual" required min="0" step="0.01">
+                <label for="ahorroAnios">Años:</label>
+                <input type="number" id="ahorroAnios" required min="1" step="1">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="ahorroResult" style="display:none;"></div>
+            <div class="error" id="ahorroError"></div>
+        </div>
+        <!-- Calculadora de Hipoteca -->
+        <div class="tab-content" id="hipoteca">
+            <form id="hipotecaForm" autocomplete="off">
+                <label for="hipotecaMonto">Monto de la hipoteca ($):</label>
+                <input type="number" id="hipotecaMonto" required min="0" step="0.01">
+                <label for="hipotecaInteres">Tasa de interés anual (%):</label>
+                <input type="number" id="hipotecaInteres" required min="0.1" step="0.01">
+                <label for="hipotecaAnios">Años:</label>
+                <input type="number" id="hipotecaAnios" required min="1" step="1">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="hipotecaResult" style="display:none;"></div>
+            <div class="error" id="hipotecaError"></div>
+        </div>
+        <!-- Calculadora de Tarjeta de Crédito -->
+        <div class="tab-content" id="tarjeta">
+            <form id="tarjetaForm" autocomplete="off">
+                <label for="tarjetaSaldo">Saldo actual ($):</label>
+                <input type="number" id="tarjetaSaldo" required min="0" step="0.01">
+                <label for="tarjetaPago">Pago mensual ($):</label>
+                <input type="number" id="tarjetaPago" required min="0" step="0.01">
+                <label for="tarjetaInteres">Tasa de interés anual (%):</label>
+                <input type="number" id="tarjetaInteres" required min="0.1" step="0.01">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="tarjetaResult" style="display:none;"></div>
+            <div class="error" id="tarjetaError"></div>
+        </div>
+        <!-- Calculadora de Inflación -->
+        <div class="tab-content" id="inflacion">
+            <form id="inflacionForm" autocomplete="off">
+                <label for="inflacionMonto">Monto inicial ($):</label>
+                <input type="number" id="inflacionMonto" required min="0" step="0.01">
+                <label for="inflacionTasa">Tasa de inflación anual (%):</label>
+                <input type="number" id="inflacionTasa" required min="0.1" step="0.01">
+                <label for="inflacionAnios">Años:</label>
+                <input type="number" id="inflacionAnios" required min="1" step="1">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="inflacionResult" style="display:none;"></div>
+            <div class="error" id="inflacionError"></div>
+        </div>
+        <!-- Calculadora de Rentabilidad -->
+        <div class="tab-content" id="rentabilidad">
+            <form id="rentabilidadForm" autocomplete="off">
+                <label for="rentabilidadInicial">Inversión inicial ($):</label>
+                <input type="number" id="rentabilidadInicial" required min="0" step="0.01">
+                <label for="rentabilidadFinal">Valor final ($):</label>
+                <input type="number" id="rentabilidadFinal" required min="0" step="0.01">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="rentabilidadResult" style="display:none;"></div>
+            <div class="error" id="rentabilidadError"></div>
+        </div>
+        <!-- Calculadora de Descuento -->
+        <div class="tab-content" id="descuento">
+            <form id="descuentoForm" autocomplete="off">
+                <label for="descuentoPrecio">Precio original ($):</label>
+                <input type="number" id="descuentoPrecio" required min="0" step="0.01">
+                <label for="descuentoPorcentaje">Porcentaje de descuento (%):</label>
+                <input type="number" id="descuentoPorcentaje" required min="0.1" step="0.01">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="descuentoResult" style="display:none;"></div>
+            <div class="error" id="descuentoError"></div>
+        </div>
+        <!-- Calculadora de IVA -->
+        <div class="tab-content" id="iva">
+            <form id="ivaForm" autocomplete="off">
+                <label for="ivaMonto">Monto sin IVA ($):</label>
+                <input type="number" id="ivaMonto" required min="0" step="0.01">
+                <label for="ivaPorcentaje">Porcentaje de IVA (%):</label>
+                <input type="number" id="ivaPorcentaje" required min="0.1" step="0.01">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="ivaResult" style="display:none;"></div>
+            <div class="error" id="ivaError"></div>
+        </div>
+        <!-- Calculadora de Utilidad -->
+        <div class="tab-content" id="utilidad">
+            <form id="utilidadForm" autocomplete="off">
+                <label for="utilidadCosto">Costo ($):</label>
+                <input type="number" id="utilidadCosto" required min="0" step="0.01">
+                <label for="utilidadVenta">Precio de venta ($):</label>
+                <input type="number" id="utilidadVenta" required min="0" step="0.01">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="utilidadResult" style="display:none;"></div>
+            <div class="error" id="utilidadError"></div>
+        </div>
+        <!-- Calculadora de Porcentaje -->
+        <div class="tab-content" id="porcentaje">
+            <form id="porcentajeForm" autocomplete="off">
+                <label for="porcentajeBase">Base ($):</label>
+                <input type="number" id="porcentajeBase" required min="0" step="0.01">
+                <label for="porcentajeValor">Porcentaje (%):</label>
+                <input type="number" id="porcentajeValor" required min="0.1" step="0.01">
+                <button type="submit">Calcular</button>
+            </form>
+            <div class="result" id="porcentajeResult" style="display:none;"></div>
+            <div class="error" id="porcentajeError"></div>
+        </div>
+    </div>
+ // ...existing code...
+<script>
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Préstamo
+    document.getElementById('loanForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('amount').value);
+        const interest = parseFloat(document.getElementById('interest').value);
+        const years = parseInt(document.getElementById('years').value);
+
+        const errorDiv = document.getElementById('error');
+        errorDiv.textContent = '';
+        document.getElementById('result').style.display = 'none';
+
+        if (isNaN(amount) || isNaN(interest) || isNaN(years) ||
+            amount < 1000 || interest <= 0 || years < 1 || years > 40) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const monthlyRate = interest / 100 / 12;
+        const payments = years * 12;
+        const monthly = (amount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -payments));
+        const totalPaid = monthly * payments;
+        const totalInterest = totalPaid - amount;
+
+        if (isFinite(monthly)) {
+            document.getElementById('result').innerHTML = `
+                <strong>Pago mensual:</strong> $${monthly.toFixed(2)}<br>
+                <div class="summary">
+                    <strong>Total pagado:</strong> $${totalPaid.toFixed(2)}<br>
+                    <strong>Total de intereses:</strong> $${totalInterest.toFixed(2)}<br>
+                    <strong>Capital pagado:</strong> $${amount.toFixed(2)}<br>
+                    <strong>Plazo:</strong> ${payments} meses (${years} años)
+                </div>
+            `;
+            document.getElementById('result').style.display = 'block';
+        } else {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos.';
+        }
+    });
+
+    // Interés Simple
+    document.getElementById('simpleInterestForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const principal = parseFloat(document.getElementById('principal').value);
+        const rate = parseFloat(document.getElementById('rate').value);
+        const time = parseInt(document.getElementById('time').value);
+
+        const errorDiv = document.getElementById('simpleError');
+        errorDiv.textContent = '';
+        document.getElementById('simpleResult').style.display = 'none';
+
+        if (isNaN(principal) || isNaN(rate) || isNaN(time) ||
+            principal <= 0 || rate <= 0 || time < 1) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const interest = principal * (rate / 100) * time;
+        const total = principal + interest;
+
+        document.getElementById('simpleResult').innerHTML = `
+            <strong>Interés generado:</strong> $${interest.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Total acumulado:</strong> $${total.toFixed(2)}<br>
+                <strong>Capital inicial:</strong> $${principal.toFixed(2)}<br>
+                <strong>Plazo:</strong> ${time} años
+            </div>
+        `;
+        document.getElementById('simpleResult').style.display = 'block';
+    });
+
+    // Interés Compuesto
+    document.getElementById('compoundInterestForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const principal = parseFloat(document.getElementById('principalC').value);
+        const rate = parseFloat(document.getElementById('rateC').value);
+        const time = parseInt(document.getElementById('timeC').value);
+        const n = parseInt(document.getElementById('nC').value);
+
+        const errorDiv = document.getElementById('compoundError');
+        errorDiv.textContent = '';
+        document.getElementById('compoundResult').style.display = 'none';
+
+        if (isNaN(principal) || isNaN(rate) || isNaN(time) || isNaN(n) ||
+            principal <= 0 || rate <= 0 || time < 1 || n < 1) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const amount = principal * Math.pow(1 + (rate / 100) / n, n * time);
+        const interest = amount - principal;
+
+        document.getElementById('compoundResult').innerHTML = `
+            <strong>Interés generado:</strong> $${interest.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Total acumulado:</strong> $${amount.toFixed(2)}<br>
+                <strong>Capital inicial:</strong> $${principal.toFixed(2)}<br>
+                <strong>Plazo:</strong> ${time} años<br>
+                <strong>Capitalizaciones por año:</strong> ${n}
+            </div>
+        `;
+        document.getElementById('compoundResult').style.display = 'block';
+    });
+
+    // Monedas
+    const rates = {
+        USD: { USD: 1, EUR: 0.92, MXN: 17.2, ARS: 900 },
+        EUR: { USD: 1.09, EUR: 1, MXN: 18.7, ARS: 980 },
+        MXN: { USD: 0.058, EUR: 0.053, MXN: 1, ARS: 52 },
+        ARS: { USD: 0.0011, EUR: 0.0010, MXN: 0.019, ARS: 1 }
+    };
+    document.getElementById('currencyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('amountCurrency').value);
+        const from = document.getElementById('fromCurrency').value;
+        const to = document.getElementById('toCurrency').value;
+
+        const errorDiv = document.getElementById('currencyError');
+        errorDiv.textContent = '';
+        document.getElementById('currencyResult').style.display = 'none';
+
+        if (isNaN(amount) || amount <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa una cantidad válida.';
+            return;
+        }
+
+        const rate = rates[from][to];
+        const converted = amount * rate;
+
+        document.getElementById('currencyResult').innerHTML = `
+            <strong>${amount} ${from} = ${converted.toFixed(2)} ${to}</strong>
+            <div class="summary">
+                <strong>Tasa usada:</strong> 1 ${from} = ${rate} ${to}
+            </div>
+        `;
+        document.getElementById('currencyResult').style.display = 'block';
+    });
+
+    // Ahorro
+    document.getElementById('ahorroForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const inicial = parseFloat(document.getElementById('ahorroInicial').value);
+        const mensual = parseFloat(document.getElementById('ahorroMensual').value);
+        const anios = parseInt(document.getElementById('ahorroAnios').value);
+
+        const errorDiv = document.getElementById('ahorroError');
+        errorDiv.textContent = '';
+        document.getElementById('ahorroResult').style.display = 'none';
+
+        if (isNaN(inicial) || isNaN(mensual) || isNaN(anios) ||
+            inicial < 0 || mensual < 0 || anios < 1) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const total = inicial + (mensual * anios * 12);
+
+        document.getElementById('ahorroResult').innerHTML = `
+            <strong>Total ahorrado:</strong> $${total.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Ahorro inicial:</strong> $${inicial.toFixed(2)}<br>
+                <strong>Ahorro mensual:</strong> $${mensual.toFixed(2)}<br>
+                <strong>Años:</strong> ${anios}
+            </div>
+        `;
+        document.getElementById('ahorroResult').style.display = 'block';
+    });
+
+    // Hipoteca
+    document.getElementById('hipotecaForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const monto = parseFloat(document.getElementById('hipotecaMonto').value);
+        const interes = parseFloat(document.getElementById('hipotecaInteres').value);
+        const anios = parseInt(document.getElementById('hipotecaAnios').value);
+
+        const errorDiv = document.getElementById('hipotecaError');
+        errorDiv.textContent = '';
+        document.getElementById('hipotecaResult').style.display = 'none';
+
+        if (isNaN(monto) || isNaN(interes) || isNaN(anios) ||
+            monto <= 0 || interes <= 0 || anios < 1) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const mensualRate = interes / 100 / 12;
+        const pagos = anios * 12;
+        const mensual = (monto * mensualRate) / (1 - Math.pow(1 + mensualRate, -pagos));
+        const totalPagado = mensual * pagos;
+        const totalInteres = totalPagado - monto;
+
+        document.getElementById('hipotecaResult').innerHTML = `
+            <strong>Pago mensual:</strong> $${mensual.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Total pagado:</strong> $${totalPagado.toFixed(2)}<br>
+                <strong>Total de intereses:</strong> $${totalInteres.toFixed(2)}<br>
+                <strong>Plazo:</strong> ${pagos} meses (${anios} años)
+            </div>
+        `;
+        document.getElementById('hipotecaResult').style.display = 'block';
+    });
+
+    // Tarjeta de Crédito
+    document.getElementById('tarjetaForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const saldo = parseFloat(document.getElementById('tarjetaSaldo').value);
+        const pago = parseFloat(document.getElementById('tarjetaPago').value);
+        const interes = parseFloat(document.getElementById('tarjetaInteres').value);
+
+        const errorDiv = document.getElementById('tarjetaError');
+        errorDiv.textContent = '';
+        document.getElementById('tarjetaResult').style.display = 'none';
+
+        if (isNaN(saldo) || isNaN(pago) || isNaN(interes) ||
+            saldo <= 0 || pago <= 0 || interes <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const mensualRate = interes / 100 / 12;
+        let meses = 0;
+        let saldoActual = saldo;
+        while (saldoActual > 0 && meses < 600) {
+            saldoActual = saldoActual * (1 + mensualRate) - pago;
+            meses++;
+            if (meses > 600) break; // Evita bucle infinito
+        }
+
+        document.getElementById('tarjetaResult').innerHTML = `
+            <strong>Meses para pagar:</strong> ${meses}<br>
+            <div class="summary">
+                <strong>Pago mensual:</strong> $${pago.toFixed(2)}<br>
+                <strong>Saldo inicial:</strong> $${saldo.toFixed(2)}<br>
+                <strong>Tasa anual:</strong> ${interes.toFixed(2)}%
+            </div>
+        `;
+        document.getElementById('tarjetaResult').style.display = 'block';
+    });
+
+    // Inflación
+    document.getElementById('inflacionForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const monto = parseFloat(document.getElementById('inflacionMonto').value);
+        const tasa = parseFloat(document.getElementById('inflacionTasa').value);
+        const anios = parseInt(document.getElementById('inflacionAnios').value);
+
+        const errorDiv = document.getElementById('inflacionError');
+        errorDiv.textContent = '';
+        document.getElementById('inflacionResult').style.display = 'none';
+
+        if (isNaN(monto) || isNaN(tasa) || isNaN(anios) ||
+            monto <= 0 || tasa <= 0 || anios < 1) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const futuro = monto * Math.pow(1 + tasa / 100, anios);
+
+        document.getElementById('inflacionResult').innerHTML = `
+            <strong>Monto ajustado por inflación:</strong> $${futuro.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Monto inicial:</strong> $${monto.toFixed(2)}<br>
+                <strong>Tasa anual:</strong> ${tasa.toFixed(2)}%<br>
+                <strong>Años:</strong> ${anios}
+            </div>
+        `;
+        document.getElementById('inflacionResult').style.display = 'block';
+    });
+
+    // Rentabilidad
+    document.getElementById('rentabilidadForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const inicial = parseFloat(document.getElementById('rentabilidadInicial').value);
+        const final = parseFloat(document.getElementById('rentabilidadFinal').value);
+
+        const errorDiv = document.getElementById('rentabilidadError');
+        errorDiv.textContent = '';
+        document.getElementById('rentabilidadResult').style.display = 'none';
+
+        if (isNaN(inicial) || isNaN(final) || inicial <= 0 || final <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const rentabilidad = ((final - inicial) / inicial) * 100;
+
+        document.getElementById('rentabilidadResult').innerHTML = `
+            <strong>Rentabilidad:</strong> ${rentabilidad.toFixed(2)}%<br>
+            <div class="summary">
+                <strong>Inversión inicial:</strong> $${inicial.toFixed(2)}<br>
+                <strong>Valor final:</strong> $${final.toFixed(2)}
+            </div>
+        `;
+        document.getElementById('rentabilidadResult').style.display = 'block';
+    });
+
+    // Descuento
+    document.getElementById('descuentoForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const precio = parseFloat(document.getElementById('descuentoPrecio').value);
+        const porcentaje = parseFloat(document.getElementById('descuentoPorcentaje').value);
+
+        const errorDiv = document.getElementById('descuentoError');
+        errorDiv.textContent = '';
+        document.getElementById('descuentoResult').style.display = 'none';
+
+        if (isNaN(precio) || isNaN(porcentaje) || precio <= 0 || porcentaje <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const descuento = precio * (porcentaje / 100);
+        const final = precio - descuento;
+
+        document.getElementById('descuentoResult').innerHTML = `
+            <strong>Precio con descuento:</strong> $${final.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Descuento aplicado:</strong> $${descuento.toFixed(2)}<br>
+                <strong>Precio original:</strong> $${precio.toFixed(2)}
+            </div>
+        `;
+        document.getElementById('descuentoResult').style.display = 'block';
+    });
+
+    // IVA
+    document.getElementById('ivaForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const monto = parseFloat(document.getElementById('ivaMonto').value);
+        const porcentaje = parseFloat(document.getElementById('ivaPorcentaje').value);
+
+        const errorDiv = document.getElementById('ivaError');
+        errorDiv.textContent = '';
+        document.getElementById('ivaResult').style.display = 'none';
+
+        if (isNaN(monto) || isNaN(porcentaje) || monto <= 0 || porcentaje <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const iva = monto * (porcentaje / 100);
+        const total = monto + iva;
+
+        document.getElementById('ivaResult').innerHTML = `
+            <strong>Monto con IVA:</strong> $${total.toFixed(2)}<br>
+            <div class="summary">
+                <strong>IVA aplicado:</strong> $${iva.toFixed(2)}<br>
+                <strong>Monto sin IVA:</strong> $${monto.toFixed(2)}
+            </div>
+        `;
+        document.getElementById('ivaResult').style.display = 'block';
+    });
+
+    // Utilidad
+    document.getElementById('utilidadForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const costo = parseFloat(document.getElementById('utilidadCosto').value);
+        const venta = parseFloat(document.getElementById('utilidadVenta').value);
+
+        const errorDiv = document.getElementById('utilidadError');
+        errorDiv.textContent = '';
+        document.getElementById('utilidadResult').style.display = 'none';
+
+        if (isNaN(costo) || isNaN(venta) || costo <= 0 || venta <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const utilidad = venta - costo;
+        const porcentaje = (utilidad / costo) * 100;
+
+        document.getElementById('utilidadResult').innerHTML = `
+            <strong>Utilidad:</strong> $${utilidad.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Porcentaje de utilidad:</strong> ${porcentaje.toFixed(2)}%<br>
+                <strong>Costo:</strong> $${costo.toFixed(2)}<br>
+                <strong>Precio de venta:</strong> $${venta.toFixed(2)}
+            </div>
+        `;
+        document.getElementById('utilidadResult').style.display = 'block';
+    });
+
+    // Porcentaje
+    document.getElementById('porcentajeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const base = parseFloat(document.getElementById('porcentajeBase').value);
+        const valor = parseFloat(document.getElementById('porcentajeValor').value);
+
+        const errorDiv = document.getElementById('porcentajeError');
+        errorDiv.textContent = '';
+        document.getElementById('porcentajeResult').style.display = 'none';
+
+        if (isNaN(base) || isNaN(valor) || base <= 0 || valor <= 0) {
+            errorDiv.textContent = 'Por favor, ingresa valores válidos y completos.';
+            return;
+        }
+
+        const resultado = base * (valor / 100);
+
+        document.getElementById('porcentajeResult').innerHTML = `
+            <strong>Resultado:</strong> $${resultado.toFixed(2)}<br>
+            <div class="summary">
+                <strong>Base:</strong> $${base.toFixed(2)}<br>
+                <strong>Porcentaje:</strong> ${valor.toFixed(2)}%
+            </div>
+        `;
+        document.getElementById('porcentajeResult').style.display = 'block';
+    });
+</script>
+// ...existing code...
+</body>
+</html> 
